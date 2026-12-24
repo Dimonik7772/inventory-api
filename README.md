@@ -1,11 +1,11 @@
 # inventory-api
 
-Inventory API for a small shop. So far it has user registration, sessions and Products, but no Stock Movements yet.
+Inventory API for a small shop. So far it has user registration, sessions, Products and Receipts, but no Write-offs or history yet.
 
 ## Requirements
 
 - Node.js 26 or later
-- A MongoDB database, for example a free MongoDB Atlas cluster (not needed for tests)
+- A MongoDB replica set, for example a free MongoDB Atlas cluster (not needed for tests). A plain local `mongod` is not enough, because a Receipt uses a transaction.
 
 ## Setup
 
@@ -115,3 +115,23 @@ Responses:
 - `200` the Product
 - `400` invalid input
 - `404` there is no such Product
+
+### Receipts
+
+A Receipt is a Stock Movement that adds to the Stock of a Product. This endpoint needs a valid access token.
+
+`POST /products/:id/receipts` records a Receipt. The JSON body has these fields, and other fields are rejected:
+
+- `quantity`: a JSON number, whole, from 1 to 1,000,000.
+- `comment`: optional, at most 500 characters, trimmed. An empty comment counts as none.
+
+Responses:
+
+- `201` `{"movement":{...},"stock":5}`, where `stock` is the new Stock
+- `400` invalid input
+- `401` no valid access token
+- `404` there is no such Product
+
+A Stock Movement looks like `{"id":"...","type":"receipt","quantity":5,"comment":"First delivery","createdAt":"2026-12-24T10:00:00.000Z","recordedBy":{"id":"...","email":"anna@example.com"}}`. It has no `comment` when none was given. The server sets `type`, `createdAt` and `recordedBy`.
+
+Repeating a request records a second Receipt.

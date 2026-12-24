@@ -4,7 +4,9 @@ import { validateBody } from '../../http/validate.ts';
 import { requireSession } from '../auth/require-session.ts';
 import { toProductResponse } from './product-response.ts';
 import { createProduct, getProduct, listProducts, renameProduct } from './products.ts';
-import { newProductSchema, renameSchema } from './schemas.ts';
+import { newProductSchema, newStockMovementSchema, renameSchema } from './schemas.ts';
+import { toStockMovementResponse } from './stock-movement-response.ts';
+import { recordReceipt } from './stock-movements.ts';
 
 export const productsRouter = Router();
 
@@ -30,6 +32,14 @@ productsRouter.patch('/:id', async (req, res) => {
   const { name } = validateBody(renameSchema, req.body);
 
   res.json(toProductResponse(await renameProduct(req.params.id, name)));
+});
+
+productsRouter.post('/:id/receipts', async (req, res) => {
+  const input = validateBody(newStockMovementSchema, req.body);
+  const user = res.locals.user;
+  const { movement, stock } = await recordReceipt(req.params.id, user.id, input);
+
+  res.status(201).json({ movement: toStockMovementResponse(movement, user), stock });
 });
 
 // Express fails to decode an id such as `%zz` before a handler runs.

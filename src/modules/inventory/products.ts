@@ -34,7 +34,7 @@ export async function renameProduct(id: string, name: string) {
   );
 }
 
-function orNotFound<P>(product: P): NonNullable<P> {
+export function orNotFound<P>(product: P): NonNullable<P> {
   if (!product) {
     throw new HttpError(404, 'Product not found');
   }

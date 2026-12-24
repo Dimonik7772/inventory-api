@@ -24,3 +24,16 @@ export const renameSchema = Joi.object<Pick<NewProduct, 'name'>, true>({
 })
   .required()
   .label('body');
+
+export interface NewStockMovement {
+  quantity: number;
+  comment?: string;
+}
+
+export const newStockMovementSchema = Joi.object<NewStockMovement, true>({
+  // Strict, so that a string such as "5" is not converted.
+  quantity: Joi.number().strict().integer().min(1).max(1_000_000).required(),
+  comment: Joi.string().trim().max(500).empty(''),
+})
+  .required()
+  .label('body');
