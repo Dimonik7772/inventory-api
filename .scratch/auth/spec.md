@@ -110,4 +110,5 @@ Errors keep the existing `{"error":{"message":"..."}}` format.
 ## Further Notes
 
 - Registration is open: anyone who can reach the API can create a User.
+- Without authentication, only `GET /health`, `POST /auth/register` and `POST /auth/login` are available. Every other endpoint needs a valid Session, which the middleware that requires a valid Session enforces.
 - The terms User and Session are defined in the glossary.
