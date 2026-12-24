@@ -63,14 +63,20 @@ export async function refreshSession(refreshToken: string) {
 
   const { tokens, stored } = issueTokenPair(session.expiresAt);
   // Matching the old hash again makes the replacement atomic: of parallel requests, one wins.
-  const { matchedCount } = await Session.updateOne({ _id: session._id, refreshTokenHash }, stored);
+  const { matchedCount } = await Session.updateOne(
+    { _id: session._id, refreshTokenHash },
+    { ...stored, previousRefreshTokenHash: refreshTokenHash },
+  );
 
   return matchedCount === 1 ? { userId: session.userId, tokens } : null;
 }
 
-/** Deletes the Session that holds this refresh token, if there is one. */
+/** Deletes the Session that holds this refresh token or has just replaced it, if there is one. */
 export async function deleteSessionByRefreshToken(refreshToken: string | undefined): Promise<void> {
   if (refreshToken) {
-    await Session.deleteOne({ refreshTokenHash: hashToken(refreshToken) });
+    const hash = hashToken(refreshToken);
+    await Session.deleteOne({
+      $or: [{ refreshTokenHash: hash }, { previousRefreshTokenHash: hash }],
+    });
   }
 }

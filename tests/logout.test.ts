@@ -135,3 +135,29 @@ describe('refresh after logout', () => {
     expect(res.status).toBe(401);
   });
 });
+
+// A logout or a new login sent while a refresh is running arrives with the replaced refresh token.
+describe('the refresh token that a refresh has just replaced', () => {
+  async function refreshedSession() {
+    const app = createApp();
+    const old = await registerSession(app);
+    const fresh = setCookies(
+      await request(app).post('/auth/refresh').set('Cookie', old.refresh_token.pair),
+    );
+    return { app, old, fresh };
+  }
+
+  it.each([
+    ['logout', '/auth/logout', {}],
+    ['login', '/auth/login', credentials],
+  ])('still lets %s delete the Session', async (_case, path, body) => {
+    const { app, old, fresh } = await refreshedSession();
+
+    await request(app).post(path).set('Cookie', old.refresh_token.pair).send(body);
+
+    const me = await request(app).get('/auth/me').set('Cookie', fresh.access_token.pair);
+    expect(me.status).toBe(401);
+    const res = await request(app).post('/auth/refresh').set('Cookie', fresh.refresh_token.pair);
+    expect(res.status).toBe(401);
+  });
+});

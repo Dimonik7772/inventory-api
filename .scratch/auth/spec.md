@@ -62,7 +62,7 @@ Errors keep the existing `{"error":{"message":"..."}}` format.
 ### Schema
 
 - `users`: `email` (unique), `passwordHash`.
-- `sessions`: `userId`, access token hash, refresh token hash, access expiry, Session expiry. Both token hashes are indexed. A TTL index on the Session expiry removes expired Sessions.
+- `sessions`: `userId`, access token hash, refresh token hash, previous refresh token hash (set by refresh), access expiry, Session expiry. All token hashes are indexed. A TTL index on the Session expiry removes expired Sessions.
 
 ### Tokens and passwords
 
@@ -75,6 +75,7 @@ Errors keep the existing `{"error":{"message":"..."}}` format.
 - The access token lives 15 minutes, but never past the Session expiry.
 - The application checks both expiry times itself. It does not rely on the TTL index, which deletes documents with a delay.
 - Refresh updates the same Session in one atomic operation, so one refresh token can be used only once. Reusing an old refresh token gives `401` and does not delete the Session.
+- Logout, register and login also find the Session by the refresh token that the last refresh replaced, so a request that runs in parallel with a refresh still deletes the Session. Refresh does not accept that token.
 - A failed refresh does not clear cookies, so the loser of two parallel refreshes does not erase the winner's new cookies.
 - A successful register or login deletes the Session identified by the refresh cookie sent with the request, if there is one. A failed one deletes nothing.
 
