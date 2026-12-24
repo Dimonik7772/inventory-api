@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `POST /products` creates a Product with zero Stock and returns it with `201`
 - [ ] The SKU is trimmed and stored in upper case; an SKU that is already taken in any letter case gives `409`, also for parallel requests
