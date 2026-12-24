@@ -105,3 +105,33 @@ describe('logout and other Sessions', () => {
     expect(res.status).toBe(200);
   });
 });
+
+describe('logout of one of two Sessions of the same User', () => {
+  it('keeps the other one working', async () => {
+    const app = createApp();
+    const phone = await registerSession(app);
+    const laptop = setCookies(await request(app).post('/auth/login').send(credentials));
+
+    await request(app).post('/auth/logout').set('Cookie', phone.refresh_token.pair);
+
+    const me = (cookie: string) => request(app).get('/auth/me').set('Cookie', cookie);
+    expect((await me(phone.access_token.pair)).status).toBe(401);
+    expect((await me(laptop.access_token.pair)).status).toBe(200);
+    const refreshed = await request(app)
+      .post('/auth/refresh')
+      .set('Cookie', laptop.refresh_token.pair);
+    expect(refreshed.status).toBe(200);
+  });
+});
+
+describe('refresh after logout', () => {
+  it('responds 401 to the refresh token of the deleted Session', async () => {
+    const app = createApp();
+    const { refresh_token } = await registerSession(app);
+    await request(app).post('/auth/logout').set('Cookie', refresh_token.pair);
+
+    const res = await request(app).post('/auth/refresh').set('Cookie', refresh_token.pair);
+
+    expect(res.status).toBe(401);
+  });
+});
