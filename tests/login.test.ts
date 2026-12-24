@@ -1,6 +1,7 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.ts';
+import { Session } from '../src/modules/auth/session.model.ts';
 import { setCookies } from './support/cookies.ts';
 import { useTestDatabase } from './support/database.ts';
 
@@ -104,6 +105,24 @@ describe('the Session the client already holds', () => {
     const res = await request(app).post(path).set('Cookie', refresh_token.pair).send(body);
 
     expect(res.ok).toBe(false);
+    expect((await me(app, access_token.pair)).status).toBe(200);
+  });
+
+  it('survives a login that fails to create the new Session', async () => {
+    const { app, registered } = await registeredApp();
+    const { access_token, refresh_token } = setCookies(registered);
+    // The error handler logs the failure; keep it out of the test output.
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const create = vi.spyOn(Session, 'create').mockRejectedValueOnce(new Error('no database'));
+
+    const res = await request(app)
+      .post('/auth/login')
+      .set('Cookie', refresh_token.pair)
+      .send(credentials);
+    create.mockRestore();
+    log.mockRestore();
+
+    expect(res.status).toBe(500);
     expect((await me(app, access_token.pair)).status).toBe(200);
   });
 

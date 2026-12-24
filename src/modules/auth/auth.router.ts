@@ -17,8 +17,10 @@ export function createAuthRouter({ secureCookies }: { secureCookies: boolean }) 
 
   /** Replaces the Session the client already holds, if any, with a new one. */
   async function startSession(req: Request, res: Response, userId: Types.ObjectId) {
+    // Create first: if that fails, the client keeps the Session it has.
+    const tokens = await createSession(userId);
     await deleteSessionByRefreshToken(readCookie(req, REFRESH_COOKIE));
-    cookies.set(res, await createSession(userId));
+    cookies.set(res, tokens);
   }
 
   router.post('/register', async (req, res) => {
