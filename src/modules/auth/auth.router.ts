@@ -1,4 +1,5 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
+import type { Types } from 'mongoose';
 import { HttpError } from '../../http/errors.ts';
 import { createSessionCookies, readCookie, REFRESH_COOKIE } from './cookies.ts';
 import { hashPassword } from './password.ts';
@@ -7,19 +8,33 @@ import { credentialsSchema } from './schemas.ts';
 import { createSession, deleteSessionByRefreshToken, refreshSession } from './sessions.ts';
 import { toUserResponse } from './user-response.ts';
 import { User } from './user.model.ts';
-import { createUser } from './users.ts';
+import { createUser, findUserByCredentials } from './users.ts';
 import { validateBody } from './validate.ts';
 
 export function createAuthRouter({ secureCookies }: { secureCookies: boolean }) {
   const router = Router();
   const cookies = createSessionCookies(secureCookies);
 
+  /** Replaces the Session the client already holds, if any, with a new one. */
+  async function startSession(req: Request, res: Response, userId: Types.ObjectId) {
+    await deleteSessionByRefreshToken(readCookie(req, REFRESH_COOKIE));
+    cookies.set(res, await createSession(userId));
+  }
+
   router.post('/register', async (req, res) => {
     const { email, password } = validateBody(credentialsSchema, req.body);
     const user = await createUser(email, await hashPassword(password));
-    cookies.set(res, await createSession(user._id));
+    await startSession(req, res, user._id);
 
     res.status(201).json(toUserResponse(user));
+  });
+
+  router.post('/login', async (req, res) => {
+    const { email, password } = validateBody(credentialsSchema, req.body);
+    const user = await findUserByCredentials(email, password);
+    await startSession(req, res, user._id);
+
+    res.json(toUserResponse(user));
   });
 
   router.post('/refresh', async (req, res) => {
