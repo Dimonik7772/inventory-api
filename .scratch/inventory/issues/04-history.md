@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Record a Receipt
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `GET /products/:id/movements` returns `{"items":[...],"page":n,"limit":n,"total":n}` with only the Stock Movements of that Product
 - [ ] Newest first, with a stable order for Stock Movements created at the same instant
