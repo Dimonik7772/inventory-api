@@ -4,7 +4,7 @@ import { createSessionCookies, readCookie, REFRESH_COOKIE } from './cookies.ts';
 import { hashPassword } from './password.ts';
 import { requireSession } from './require-session.ts';
 import { credentialsSchema } from './schemas.ts';
-import { createSession, deleteSession } from './sessions.ts';
+import { createSession, deleteSessionByRefreshToken } from './sessions.ts';
 import { toUserResponse } from './user-response.ts';
 import { createUser, findUserByCredentials } from './users.ts';
 import { validateBody } from './validate.ts';
@@ -15,10 +15,7 @@ export function createAuthRouter({ secureCookies }: { secureCookies: boolean }) 
 
   /** Replaces the Session the client already holds, if any, with a new one. */
   async function startSession(req: Request, res: Response, userId: Types.ObjectId) {
-    const heldToken = readCookie(req, REFRESH_COOKIE);
-    if (heldToken) {
-      await deleteSession(heldToken);
-    }
+    await deleteSessionByRefreshToken(readCookie(req, REFRESH_COOKIE));
     cookies.set(res, await createSession(userId));
   }
 
@@ -36,6 +33,14 @@ export function createAuthRouter({ secureCookies }: { secureCookies: boolean }) 
     await startSession(req, res, user._id);
 
     res.json(toUserResponse(user));
+  });
+
+  router.post('/logout', async (req, res) => {
+    await deleteSessionByRefreshToken(readCookie(req, REFRESH_COOKIE));
+
+    cookies.clear(res);
+
+    res.status(204).end();
   });
 
   router.get('/me', requireSession, (_req, res) => {

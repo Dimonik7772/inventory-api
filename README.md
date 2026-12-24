@@ -70,6 +70,10 @@ A successful register or login deletes the Session of the `refresh_token` cookie
 - `200` `{"id":"...","email":"anna@example.com"}`
 - `401` no valid access token
 
+`POST /auth/logout` deletes the Session of the refresh cookie and clears both cookies. It does not need a valid access token.
+
+- `204` also when there is no Session or no cookie
+
 Errors have the format `{"error":{"message":"..."}}`.
 
 The server exits at startup if it cannot connect to the database.
