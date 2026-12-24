@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Record a Receipt
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `POST /products/:id/write-offs` returns `201` with `{"movement":...,"stock":n}`, and the movement has `type` `write-off`
 - [ ] Writing off the whole Stock is allowed and leaves zero
