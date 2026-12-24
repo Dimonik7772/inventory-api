@@ -19,3 +19,14 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   console.error(err);
   res.status(500).json({ error: { message: 'Internal server error' } });
 };
+
+/** A client error: the error handler sends its status and message. */
+export class HttpError extends Error {
+  readonly status: number;
+  readonly expose = true;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}

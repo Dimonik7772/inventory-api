@@ -1,6 +1,7 @@
 export interface Config {
   port: number;
   mongodbUri: string;
+  isProduction: boolean;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
@@ -14,5 +15,5 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     throw new Error('PORT must be an integer between 0 and 65535');
   }
 
-  return { port, mongodbUri };
+  return { port, mongodbUri, isProduction: env.NODE_ENV === 'production' };
 }

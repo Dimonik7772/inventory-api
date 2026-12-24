@@ -17,3 +17,11 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ MONGODB_URI, PORT: 'abc' })).toThrow('PORT');
   });
 });
+
+describe('isProduction', () => {
+  it('is true only when NODE_ENV is production', () => {
+    expect(loadConfig({ MONGODB_URI, NODE_ENV: 'production' }).isProduction).toBe(true);
+    expect(loadConfig({ MONGODB_URI, NODE_ENV: 'development' }).isProduction).toBe(false);
+    expect(loadConfig({ MONGODB_URI }).isProduction).toBe(false);
+  });
+});

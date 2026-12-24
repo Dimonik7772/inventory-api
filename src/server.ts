@@ -3,10 +3,10 @@ import { loadConfig } from './config/config.ts';
 import { connectDatabase } from './db/database.ts';
 
 try {
-  const { port, mongodbUri } = loadConfig(process.env);
+  const { port, mongodbUri, isProduction } = loadConfig(process.env);
   await connectDatabase(mongodbUri);
 
-  createApp().listen(port, (error) => {
+  createApp({ isProduction }).listen(port, (error) => {
     if (error) {
       console.error(`Failed to start the server: ${error.message}`);
       process.exit(1);

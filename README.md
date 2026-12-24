@@ -1,6 +1,6 @@
 # inventory-api
 
-Inventory API for a small shop. This is the project skeleton: it has no business logic yet.
+Inventory API for a small shop. So far it has user registration and sessions, and no inventory logic yet.
 
 ## Requirements
 
@@ -16,10 +16,11 @@ Copy-Item .env.example .env
 
 Do not overwrite an existing `.env`. Set the variables in it:
 
-| Variable      | Required | Default | Description               |
-| ------------- | -------- | ------- | ------------------------- |
-| `MONGODB_URI` | yes      |         | MongoDB connection string |
-| `PORT`        | no       | `3000`  | HTTP port                 |
+| Variable      | Required | Default | Description                         |
+| ------------- | -------- | ------- | ----------------------------------- |
+| `MONGODB_URI` | yes      |         | MongoDB connection string           |
+| `PORT`        | no       | `3000`  | HTTP port                           |
+| `NODE_ENV`    | no       |         | `production` marks cookies `Secure` |
 
 ## Scripts
 
@@ -40,6 +41,26 @@ The server runs TypeScript directly, without a build step. The first test run do
 
 - `200` `{"status":"ok","database":"up"}`
 - `503` `{"status":"error","database":"down"}`
+
+### Auth
+
+A User has an email and a password. A Session lasts 24 hours from its creation. The API keeps it in two `HttpOnly`, `SameSite=Lax` cookies, which are also `Secure` in production. No response body contains a token.
+
+| Cookie          | Path    | Lifetime   |
+| --------------- | ------- | ---------- |
+| `access_token`  | `/`     | 15 minutes |
+| `refresh_token` | `/auth` | 24 hours   |
+
+`POST /auth/register` creates a User and a Session and sets both cookies. The JSON body has `email` (trimmed and lowercased) and `password` (8 to 128 characters). Other fields are rejected.
+
+- `201` `{"id":"...","email":"anna@example.com"}`
+- `400` invalid input
+- `409` the email is already taken
+
+`GET /auth/me` returns the current User. It needs a valid access token.
+
+- `200` `{"id":"...","email":"anna@example.com"}`
+- `401` no valid access token
 
 Errors have the format `{"error":{"message":"..."}}`.
 
