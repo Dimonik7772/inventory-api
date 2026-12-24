@@ -4,7 +4,7 @@ import { createSessionCookies, readCookie, REFRESH_COOKIE } from './cookies.ts';
 import { hashPassword } from './password.ts';
 import { requireSession } from './require-session.ts';
 import { credentialsSchema } from './schemas.ts';
-import { createSession, refreshSession } from './sessions.ts';
+import { createSession, deleteSessionByRefreshToken, refreshSession } from './sessions.ts';
 import { toUserResponse } from './user-response.ts';
 import { User } from './user.model.ts';
 import { createUser } from './users.ts';
@@ -33,6 +33,14 @@ export function createAuthRouter({ secureCookies }: { secureCookies: boolean }) 
     cookies.set(res, session.tokens);
 
     res.json(toUserResponse(user));
+  });
+
+  router.post('/logout', async (req, res) => {
+    await deleteSessionByRefreshToken(readCookie(req, REFRESH_COOKIE));
+
+    cookies.clear(res);
+
+    res.status(204).end();
   });
 
   router.get('/me', requireSession, (_req, res) => {

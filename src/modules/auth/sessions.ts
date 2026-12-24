@@ -56,3 +56,10 @@ export async function refreshSession(refreshToken: string) {
 
   return matchedCount === 1 ? { userId: session.userId, tokens } : null;
 }
+
+/** Deletes the Session that holds this refresh token, if there is one. */
+export async function deleteSessionByRefreshToken(refreshToken: string | undefined): Promise<void> {
+  if (refreshToken) {
+    await Session.deleteOne({ refreshTokenHash: hashToken(refreshToken) });
+  }
+}
