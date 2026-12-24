@@ -41,3 +41,18 @@ export async function createSession(userId: Types.ObjectId): Promise<TokenPair> 
 
   return tokens;
 }
+
+/** Replaces the token pair of the Session that holds `refreshToken`. */
+export async function refreshSession(refreshToken: string) {
+  const refreshTokenHash = hashToken(refreshToken);
+  const session = await Session.findOne({ refreshTokenHash, expiresAt: { $gt: new Date() } });
+  if (!session) {
+    return null;
+  }
+
+  const { tokens, stored } = issueTokenPair(session.expiresAt);
+  // Matching the old hash again makes the replacement atomic: of parallel requests, one wins.
+  const { matchedCount } = await Session.updateOne({ _id: session._id, refreshTokenHash }, stored);
+
+  return matchedCount === 1 ? { userId: session.userId, tokens } : null;
+}

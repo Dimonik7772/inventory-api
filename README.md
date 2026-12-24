@@ -57,6 +57,11 @@ A User has an email and a password. A Session lasts 24 hours from its creation. 
 - `400` invalid input
 - `409` the email is already taken
 
+`POST /auth/refresh` replaces the token pair, using the refresh cookie. The old pair stops working at once, so a refresh token works only once. It does not extend the Session.
+
+- `200` `{"id":"...","email":"anna@example.com"}` and both cookies are set
+- `401` the refresh token is missing, unknown, already used or expired (cookies are not cleared)
+
 `GET /auth/me` returns the current User. It needs a valid access token.
 
 - `200` `{"id":"...","email":"anna@example.com"}`
