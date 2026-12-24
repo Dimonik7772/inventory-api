@@ -57,6 +57,14 @@ A User has an email and a password. A Session lasts 24 hours from its creation. 
 - `400` invalid input
 - `409` the email is already taken
 
+`POST /auth/login` creates a Session and sets both cookies. It takes the same body as register.
+
+- `200` `{"id":"...","email":"anna@example.com"}`
+- `400` invalid input
+- `401` wrong email or password
+
+A successful register or login deletes the Session of the `refresh_token` cookie sent with the request. Sessions on other devices stay.
+
 `GET /auth/me` returns the current User. It needs a valid access token.
 
 - `200` `{"id":"...","email":"anna@example.com"}`

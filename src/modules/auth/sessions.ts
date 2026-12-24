@@ -41,3 +41,7 @@ export async function createSession(userId: Types.ObjectId): Promise<TokenPair> 
 
   return tokens;
 }
+
+export async function deleteSession(refreshToken: string): Promise<void> {
+  await Session.deleteOne({ refreshTokenHash: hashToken(refreshToken) });
+}

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { HttpError } from '../../http/errors.ts';
+import { verifyPassword } from './password.ts';
 import { User } from './user.model.ts';
 
 export async function createUser(email: string, passwordHash: string) {
@@ -12,4 +13,15 @@ export async function createUser(email: string, passwordHash: string) {
     }
     throw error;
   }
+}
+
+/** The same 401 for an unknown email and a wrong password. */
+export async function findUserByCredentials(email: string, password: string) {
+  const user = await User.findOne({ email });
+  const matches = await verifyPassword(password, user?.passwordHash);
+  if (!user || !matches) {
+    throw new HttpError(401, 'Wrong email or password');
+  }
+
+  return user;
 }
