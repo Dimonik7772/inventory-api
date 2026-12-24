@@ -1,6 +1,6 @@
 # inventory-api
 
-Inventory API for a small shop. So far it has user registration, sessions, Products, Receipts and Write-offs, but no history yet.
+Inventory API for a small shop. So far it has user registration, sessions, Products, Receipts, Write-offs and the history of a Product.
 
 ## Requirements
 
@@ -149,3 +149,19 @@ A Write-off is a Stock Movement that takes from the Stock of a Product for any r
 - `409` the quantity is above the Stock; the message has the current Stock, and nothing changes
 
 Repeating a request records a second Write-off.
+
+### History
+
+`GET /products/:id/movements` returns the Stock Movements of one Product, newest first. Stock Movements created at the same instant always come in the same order. This endpoint needs a valid access token.
+
+The query has these optional parameters, and other parameters are rejected:
+
+- `page`: whole, from 1. Default 1.
+- `limit`: the page size, whole, from 1 to 100. Default 50.
+
+Responses:
+
+- `200` `{"items":[...],"page":1,"limit":50,"total":2}`, where `total` counts all Stock Movements of the Product. `items` is empty when the Product has none or the page is past the end.
+- `400` invalid `page` or `limit`
+- `401` no valid access token
+- `404` there is no such Product

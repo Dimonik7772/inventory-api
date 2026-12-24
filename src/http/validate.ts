@@ -9,3 +9,6 @@ export function validateBody<T>(schema: Schema<T>, body: unknown): T {
 
   return value;
 }
+
+/** The same check for a query string. */
+export const validateQuery = validateBody;

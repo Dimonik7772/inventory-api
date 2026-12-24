@@ -1,7 +1,8 @@
-import mongoose from 'mongoose';
+import mongoose, { type Types } from 'mongoose';
 import { HttpError } from '../../http/errors.ts';
+import { User } from '../auth/user.model.ts';
 import { Product } from './product.model.ts';
-import { orNotFound } from './products.ts';
+import { getProduct, orNotFound } from './products.ts';
 import type { NewStockMovement } from './schemas.ts';
 import { StockMovement, type MovementType } from './stock-movement.model.ts';
 
@@ -16,6 +17,27 @@ export function recordReceipt(productId: string, userId: string, input: NewStock
 /** Records a Write-off like a Receipt, or a 409 when the quantity is above the Stock. */
 export function recordWriteOff(productId: string, userId: string, input: NewStockMovement) {
   return recordMovement('write-off', productId, userId, input);
+}
+
+/** One page of the Stock Movements of the Product with this id, newest first, or a 404. */
+export async function listMovements(productId: string, page: number, limit: number) {
+  const { _id } = await getProduct(productId);
+  const [movements, total] = await Promise.all([
+    StockMovement.find({ productId: _id })
+      // The id orders Stock Movements of the same instant.
+      .sort({ createdAt: -1, _id: -1 })
+      // A very large page must not turn into a number that the database rejects.
+      .skip(Math.min((page - 1) * limit, Number.MAX_SAFE_INTEGER))
+      .limit(limit)
+      .populate<{ userId: { _id: Types.ObjectId; email: string } }>({
+        path: 'userId',
+        select: 'email',
+        model: User,
+      }),
+    StockMovement.countDocuments({ productId: _id }),
+  ]);
+
+  return { movements, total };
 }
 
 async function recordMovement(

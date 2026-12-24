@@ -37,3 +37,16 @@ export const newStockMovementSchema = Joi.object<NewStockMovement, true>({
 })
   .required()
   .label('body');
+
+export interface HistoryQuery {
+  page: number;
+  limit: number;
+}
+
+// Not strict, because a query has only strings.
+export const historyQuerySchema = Joi.object<HistoryQuery, true>({
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(50),
+})
+  .required()
+  .label('query');

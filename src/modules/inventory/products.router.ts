@@ -1,12 +1,18 @@
 import { Router, type ErrorRequestHandler, type RequestHandler } from 'express';
 import { HttpError } from '../../http/errors.ts';
-import { validateBody } from '../../http/validate.ts';
+import { validateBody, validateQuery } from '../../http/validate.ts';
 import { requireSession } from '../auth/require-session.ts';
+import { toUserResponse } from '../auth/user-response.ts';
 import { toProductResponse } from './product-response.ts';
 import { createProduct, getProduct, listProducts, renameProduct } from './products.ts';
-import { newProductSchema, newStockMovementSchema, renameSchema } from './schemas.ts';
+import {
+  historyQuerySchema,
+  newProductSchema,
+  newStockMovementSchema,
+  renameSchema,
+} from './schemas.ts';
 import { toStockMovementResponse } from './stock-movement-response.ts';
-import { recordReceipt, recordWriteOff } from './stock-movements.ts';
+import { listMovements, recordReceipt, recordWriteOff } from './stock-movements.ts';
 
 export const productsRouter = Router();
 
@@ -43,6 +49,16 @@ productsRouter.patch('/:id', async (req, res) => {
   const { name } = validateBody(renameSchema, req.body);
 
   res.json(toProductResponse(await renameProduct(req.params.id, name)));
+});
+
+productsRouter.get('/:id/movements', async (req, res) => {
+  const { page, limit } = validateQuery(historyQuerySchema, req.query);
+  const { movements, total } = await listMovements(req.params.id, page, limit);
+  const items = movements.map((movement) =>
+    toStockMovementResponse(movement, toUserResponse(movement.userId)),
+  );
+
+  res.json({ items, page, limit, total });
 });
 
 productsRouter.post('/:id/receipts', postStockMovement(recordReceipt));
