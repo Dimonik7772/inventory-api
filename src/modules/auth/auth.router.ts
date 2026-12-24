@@ -1,13 +1,11 @@
 import { Router, type Request, type Response } from 'express';
 import type { Types } from 'mongoose';
-import { HttpError } from '../../http/errors.ts';
 import { createSessionCookies, readCookie, REFRESH_COOKIE } from './cookies.ts';
 import { hashPassword } from './password.ts';
-import { requireSession } from './require-session.ts';
+import { requireSession, requireSessionUser } from './require-session.ts';
 import { credentialsSchema } from './schemas.ts';
 import { createSession, deleteSessionByRefreshToken, refreshSession } from './sessions.ts';
 import { toUserResponse } from './user-response.ts';
-import { User } from './user.model.ts';
 import { createUser, findUserByCredentials } from './users.ts';
 import { validateBody } from './validate.ts';
 
@@ -41,12 +39,8 @@ export function createAuthRouter({ secureCookies }: { secureCookies: boolean }) 
 
   router.post('/refresh', async (req, res) => {
     const token = readCookie(req, REFRESH_COOKIE);
-    const session = token && (await refreshSession(token));
-    const user = session && (await User.findById(session.userId));
-    if (!user) {
-      // No cookies are cleared: the loser of parallel refreshes must not erase the winner's.
-      throw new HttpError(401, 'Authentication required');
-    }
+    // A 401 clears no cookies: the loser of parallel refreshes must not erase the winner's.
+    const { session, user } = await requireSessionUser(token ? await refreshSession(token) : null);
     cookies.set(res, session.tokens);
 
     res.json(toUserResponse(user));

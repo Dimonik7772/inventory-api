@@ -16,7 +16,7 @@ export interface TokenPair {
  * New tokens for a Session that ends at `sessionExpiresAt`: the pair for the client and the
  * fields to store on the Session.
  */
-export function issueTokenPair(sessionExpiresAt: Date) {
+function issueTokenPair(sessionExpiresAt: Date) {
   const accessToken = generateToken();
   const refreshToken = generateToken();
   const accessExpiresAt = new Date(
@@ -40,6 +40,17 @@ export async function createSession(userId: Types.ObjectId): Promise<TokenPair> 
   await Session.create({ userId, expiresAt, ...stored });
 
   return tokens;
+}
+
+/** The Session that accepts this access token now, if there is one. */
+export async function findSessionByAccessToken(accessToken: string) {
+  const now = new Date();
+
+  return Session.findOne({
+    accessTokenHash: hashToken(accessToken),
+    accessExpiresAt: { $gt: now },
+    expiresAt: { $gt: now },
+  });
 }
 
 /** Replaces the token pair of the Session that holds `refreshToken`. */
