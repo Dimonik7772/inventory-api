@@ -61,7 +61,6 @@ describe('POST /products/:id/write-offs', () => {
     expect(res.status).toBe(409);
     expect(res.body).toEqual({ error: { message: 'Not enough Stock: the current Stock is 5' } });
     expect((await client.get(`/products/${product.id}`)).body.stock).toBe(5);
-    // There is no history endpoint yet, so the model is the only way to see the Movements.
     expect(await StockMovement.countDocuments({ type: 'write-off' })).toBe(0);
   });
 
