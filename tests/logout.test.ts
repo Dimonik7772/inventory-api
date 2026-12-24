@@ -1,26 +1,21 @@
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.ts';
+import { credentials, register } from './support/auth.ts';
 import { setCookies } from './support/cookies.ts';
 import { useTestDatabase } from './support/database.ts';
-
-const credentials = { email: 'anna@example.com', password: 'correct horse' };
 
 useTestDatabase();
 
 /** Registers a User and returns the cookies of the new Session. */
-async function register(app: ReturnType<typeof createApp>, email = credentials.email) {
-  const res = await request(app)
-    .post('/auth/register')
-    .send({ ...credentials, email });
-
-  return setCookies(res);
+async function registerSession(app: ReturnType<typeof createApp>, email = credentials.email) {
+  return setCookies(await register(app, { ...credentials, email }));
 }
 
 describe('POST /auth/logout', () => {
   it('responds 204 and the access token of the Session stops working', async () => {
     const app = createApp();
-    const { access_token, refresh_token } = await register(app);
+    const { access_token, refresh_token } = await registerSession(app);
 
     const res = await request(app).post('/auth/logout').set('Cookie', refresh_token.pair);
 
@@ -33,7 +28,7 @@ describe('POST /auth/logout', () => {
 describe('logout cookies', () => {
   it('clears both cookies', async () => {
     const app = createApp();
-    const { refresh_token } = await register(app);
+    const { refresh_token } = await registerSession(app);
 
     const res = await request(app).post('/auth/logout').set('Cookie', refresh_token.pair);
 
@@ -58,7 +53,7 @@ describe('logout with an expired access token', () => {
     const start = new Date('2030-01-01T12:00:00Z');
     vi.useFakeTimers({ toFake: ['Date'], now: start });
     const app = createApp();
-    const { access_token, refresh_token } = await register(app);
+    const { access_token, refresh_token } = await registerSession(app);
     vi.setSystemTime(start.getTime() + 15 * 60 * 1000);
 
     const res = await request(app)
@@ -87,7 +82,7 @@ describe('logout without a Session', () => {
 
   it('responds 204 to a second logout of the same Session', async () => {
     const app = createApp();
-    const { refresh_token } = await register(app);
+    const { refresh_token } = await registerSession(app);
     const logout = () => request(app).post('/auth/logout').set('Cookie', refresh_token.pair);
     await logout();
 
@@ -101,8 +96,8 @@ describe('logout without a Session', () => {
 describe('logout and other Sessions', () => {
   it('leaves them working', async () => {
     const app = createApp();
-    const anna = await register(app);
-    const boris = await register(app, 'boris@example.com');
+    const anna = await registerSession(app);
+    const boris = await registerSession(app, 'boris@example.com');
 
     await request(app).post('/auth/logout').set('Cookie', anna.refresh_token.pair);
 

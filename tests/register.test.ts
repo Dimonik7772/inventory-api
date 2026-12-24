@@ -2,27 +2,22 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.ts';
+import { credentials, register } from './support/auth.ts';
 import { setCookies } from './support/cookies.ts';
 import { useTestDatabase } from './support/database.ts';
 
-const credentials = { email: 'anna@example.com', password: 'correct horse' };
-
 useTestDatabase();
-
-function register(body: object = credentials, app = createApp()) {
-  return request(app).post('/auth/register').send(body);
-}
 
 describe('POST /auth/register', () => {
   it('creates a User and responds 201 with the id and email only', async () => {
-    const res = await register();
+    const res = await register(createApp());
 
     expect(res.status).toBe(201);
     expect(res.body).toEqual({ id: expect.any(String), email: 'anna@example.com' });
   });
 
   it('sets HttpOnly, SameSite=Lax token cookies', async () => {
-    const { access_token, refresh_token } = setCookies(await register());
+    const { access_token, refresh_token } = setCookies(await register(createApp()));
 
     expect(access_token.attributes).toEqual(
       expect.arrayContaining(['HttpOnly', 'SameSite=Lax', 'Path=/']),
@@ -36,7 +31,7 @@ describe('POST /auth/register', () => {
   });
 
   it('marks the cookies Secure in production', async () => {
-    const res = await register(credentials, createApp({ isProduction: true }));
+    const res = await register(createApp({ isProduction: true }));
     const { access_token, refresh_token } = setCookies(res);
 
     expect(access_token.attributes).toContain('Secure');
@@ -47,7 +42,7 @@ describe('POST /auth/register', () => {
 describe('GET /auth/me', () => {
   it('returns the User who just registered', async () => {
     const app = createApp();
-    const registered = await register(credentials, app);
+    const registered = await register(app);
     const { access_token } = setCookies(registered);
 
     const res = await request(app).get('/auth/me').set('Cookie', access_token.pair);
@@ -59,13 +54,13 @@ describe('GET /auth/me', () => {
 
 describe('registration input', () => {
   it('trims and lowercases the email', async () => {
-    const res = await register({ ...credentials, email: '  Anna@Example.COM ' });
+    const res = await register(createApp(), { ...credentials, email: '  Anna@Example.COM ' });
 
     expect(res.body.email).toBe('anna@example.com');
   });
 
   it.each([8, 128])('accepts a password of %i characters', async (length) => {
-    const res = await register({ ...credentials, password: 'x'.repeat(length) });
+    const res = await register(createApp(), { ...credentials, password: 'x'.repeat(length) });
 
     expect(res.status).toBe(201);
   });
@@ -80,7 +75,7 @@ describe('registration input', () => {
     ['an unknown field', { ...credentials, admin: true }],
     ['an array', [credentials]],
   ])('responds 400 to %s', async (_case, body) => {
-    const res = await register(body);
+    const res = await register(createApp(), body);
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: { message: expect.any(String) } });
@@ -94,9 +89,9 @@ describe('registration input', () => {
   });
 
   it('responds 409 to a taken email, however it is typed', async () => {
-    await register();
+    await register(createApp());
 
-    const res = await register({ ...credentials, email: ' ANNA@example.com' });
+    const res = await register(createApp(), { ...credentials, email: ' ANNA@example.com' });
 
     expect(res.status).toBe(409);
     expect(res.body).toEqual({ error: { message: 'Email is already taken' } });
@@ -106,7 +101,7 @@ describe('registration input', () => {
   it('creates one User from parallel requests with the same email', async () => {
     const app = createApp();
 
-    const responses = await Promise.all([1, 2, 3, 4, 5].map(() => register(credentials, app)));
+    const responses = await Promise.all([1, 2, 3, 4, 5].map(() => register(app)));
 
     expect(responses.map((res) => res.status).sort()).toEqual([201, 409, 409, 409, 409]);
   });
@@ -114,7 +109,7 @@ describe('registration input', () => {
 
 describe('stored data', () => {
   it('holds no plain password or token', async () => {
-    const { access_token, refresh_token } = setCookies(await register());
+    const { access_token, refresh_token } = setCookies(await register(createApp()));
 
     const { users, sessions } = mongoose.connection.collections;
     const stored = JSON.stringify([await users.find().toArray(), await sessions.find().toArray()]);
@@ -140,7 +135,7 @@ describe('expiry', () => {
   it('sets each cookie to expire with its token', async () => {
     freezeClock();
 
-    const { access_token, refresh_token } = setCookies(await register());
+    const { access_token, refresh_token } = setCookies(await register(createApp()));
 
     expect(access_token.attributes).toContain('Expires=Tue, 01 Jan 2030 12:15:00 GMT');
     expect(refresh_token.attributes).toContain('Expires=Wed, 02 Jan 2030 12:00:00 GMT');
@@ -149,7 +144,7 @@ describe('expiry', () => {
   it('accepts the access token for 15 minutes and no longer', async () => {
     freezeClock();
     const app = createApp();
-    const { access_token } = setCookies(await register(credentials, app));
+    const { access_token } = setCookies(await register(app));
     const me = () => request(app).get('/auth/me').set('Cookie', access_token.pair);
 
     vi.setSystemTime(start.getTime() + 15 * 60 * 1000 - 1);
@@ -166,7 +161,7 @@ describe('GET /auth/me without a valid access token', () => {
     ['an unknown token', 'access_token=unknown'],
     ['a cookie that is not a string', 'access_token=j:{"a":1}'],
   ])('responds 401 to %s', async (_case, cookie) => {
-    await register();
+    await register(createApp());
 
     const res = await request(createApp()).get('/auth/me').set('Cookie', cookie);
 
@@ -175,7 +170,7 @@ describe('GET /auth/me without a valid access token', () => {
   });
 
   it('does not accept the refresh token as an access token', async () => {
-    const { refresh_token } = setCookies(await register());
+    const { refresh_token } = setCookies(await register(createApp()));
 
     const res = await request(createApp())
       .get('/auth/me')

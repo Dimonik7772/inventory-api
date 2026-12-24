@@ -2,20 +2,11 @@ import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { Session } from '../src/modules/auth/session.model.ts';
+import { credentials, registeredApp } from './support/auth.ts';
 import { setCookies } from './support/cookies.ts';
 import { useTestDatabase } from './support/database.ts';
 
-const credentials = { email: 'anna@example.com', password: 'correct horse' };
-
 useTestDatabase();
-
-/** An app with one registered User. */
-async function registeredApp() {
-  const app = createApp();
-  const registered = await request(app).post('/auth/register').send(credentials);
-
-  return { app, registered };
-}
 
 describe('POST /auth/login', () => {
   it('responds 200 with the id and email, and sets cookies of a working Session', async () => {

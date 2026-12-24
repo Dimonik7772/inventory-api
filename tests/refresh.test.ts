@@ -2,20 +2,17 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.ts';
+import { registeredApp } from './support/auth.ts';
 import { setCookies } from './support/cookies.ts';
 import { useTestDatabase } from './support/database.ts';
 
-const credentials = { email: 'anna@example.com', password: 'correct horse' };
-
 useTestDatabase();
 
-async function register() {
-  const app = createApp();
-  const res = await request(app).post('/auth/register').send(credentials);
+async function startSession() {
+  const { app, registered } = await registeredApp();
+  const { access_token, refresh_token } = setCookies(registered);
 
-  const { access_token, refresh_token } = setCookies(res);
-
-  return { app, user: res.body, access_token, refresh_token };
+  return { app, user: registered.body, access_token, refresh_token };
 }
 
 function refresh(app: ReturnType<typeof createApp>, cookie: string) {
@@ -24,7 +21,7 @@ function refresh(app: ReturnType<typeof createApp>, cookie: string) {
 
 describe('POST /auth/refresh', () => {
   it('responds 200 with the User and sets a new pair of cookies', async () => {
-    const { app, user, access_token, refresh_token } = await register();
+    const { app, user, access_token, refresh_token } = await startSession();
 
     const res = await refresh(app, refresh_token.pair);
 
@@ -41,7 +38,7 @@ describe('POST /auth/refresh', () => {
 
 describe('rotation', () => {
   it('stops accepting the old access and refresh tokens at once', async () => {
-    const { app, access_token, refresh_token } = await register();
+    const { app, access_token, refresh_token } = await startSession();
 
     await refresh(app, refresh_token.pair);
 
@@ -51,7 +48,7 @@ describe('rotation', () => {
   });
 
   it('lets one refresh token work once for parallel requests', async () => {
-    const { app, refresh_token } = await register();
+    const { app, refresh_token } = await startSession();
 
     const responses = await Promise.all(
       [1, 2, 3, 4, 5].map(() => refresh(app, refresh_token.pair)),
@@ -79,7 +76,7 @@ describe('Session end', () => {
 
   it('is not moved by a refresh: it comes 24 hours after creation', async () => {
     freezeClock();
-    const { app, refresh_token } = await register();
+    const { app, refresh_token } = await startSession();
 
     vi.setSystemTime(sessionEnd - 1);
     const last = await refresh(app, refresh_token.pair);
@@ -94,7 +91,7 @@ describe('Session end', () => {
 
   it('cuts the new access token short', async () => {
     freezeClock();
-    const { app, refresh_token } = await register();
+    const { app, refresh_token } = await startSession();
 
     vi.setSystemTime(sessionEnd - 60 * 1000);
     const next = setCookies(await refresh(app, refresh_token.pair));
@@ -115,7 +112,7 @@ describe('a rejected refresh', () => {
     ['an unknown token', 'refresh_token=unknown'],
     ['a cookie that is not a string', 'refresh_token=j:{"a":1}'],
   ])('responds 401 to %s and sets or clears no cookies', async (_case, cookie) => {
-    const { app, refresh_token } = await register();
+    const { app, refresh_token } = await startSession();
 
     const res = await refresh(app, cookie);
 
@@ -126,7 +123,7 @@ describe('a rejected refresh', () => {
   });
 
   it('keeps the Session when an old refresh token is reused', async () => {
-    const { app, refresh_token } = await register();
+    const { app, refresh_token } = await startSession();
     const next = setCookies(await refresh(app, refresh_token.pair));
 
     const res = await refresh(app, refresh_token.pair);
@@ -138,7 +135,7 @@ describe('a rejected refresh', () => {
 
   it('deletes no Session and clears no cookies when the refresh token is expired', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    const { app, refresh_token } = await register();
+    const { app, refresh_token } = await startSession();
     vi.advanceTimersByTime(24 * 60 * 60 * 1000);
 
     const res = await refresh(app, refresh_token.pair);
