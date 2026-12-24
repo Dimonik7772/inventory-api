@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: Create, view and rename Products
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `POST /products/:id/receipts` returns `201` with `{"movement":...,"stock":n}`, and the Product shows the new Stock
 - [ ] The Stock Movement has `type` `receipt`, the server's time, and `recordedBy` with the `id` and `email` of the current User; a client cannot set them
