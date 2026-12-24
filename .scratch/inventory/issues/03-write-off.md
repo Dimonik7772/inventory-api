@@ -6,9 +6,9 @@
 
 **Status:** done
 
-- [ ] `POST /products/:id/write-offs` returns `201` with `{"movement":...,"stock":n}`, and the movement has `type` `write-off`
-- [ ] Writing off the whole Stock is allowed and leaves zero
-- [ ] A quantity above the Stock gives `409` with the current Stock in the message, and changes neither the Stock nor the Stock Movements
-- [ ] Parallel Write-offs that together exceed the Stock never make it negative, and the Stock matches the accepted ones
-- [ ] Input errors, `404` and `401` behave as for a Receipt
-- [ ] The README describes the endpoint
+- [x] `POST /products/:id/write-offs` returns `201` with `{"movement":...,"stock":n}`, and the movement has `type` `write-off`
+- [x] Writing off the whole Stock is allowed and leaves zero
+- [x] A quantity above the Stock gives `409` with the current Stock in the message, and changes neither the Stock nor the Stock Movements
+- [x] Parallel Write-offs that together exceed the Stock never make it negative, and the Stock matches the accepted ones
+- [x] Input errors, `404` and `401` behave as for a Receipt
+- [x] The README describes the endpoint

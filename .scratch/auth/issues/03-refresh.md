@@ -6,10 +6,10 @@
 
 **Status:** done
 
-- [ ] `POST /auth/refresh` returns `200` with the User's `id` and `email` and sets a new pair of cookies
-- [ ] The old access and refresh tokens stop working at once
-- [ ] One refresh token works only once, also for parallel requests
-- [ ] A missing, unknown, reused or expired refresh token gives `401`, deletes no Session and clears no cookies
-- [ ] Refresh does not extend the Session: it fails 24 hours after creation
-- [ ] The new access token never outlives the Session
-- [ ] Tests go through the HTTP API with a faked clock, and the README documents the endpoint
+- [x] `POST /auth/refresh` returns `200` with the User's `id` and `email` and sets a new pair of cookies
+- [x] The old access and refresh tokens stop working at once
+- [x] One refresh token works only once, also for parallel requests
+- [x] A missing, unknown, reused or expired refresh token gives `401`, deletes no Session and clears no cookies
+- [x] Refresh does not extend the Session: it fails 24 hours after creation
+- [x] The new access token never outlives the Session
+- [x] Tests go through the HTTP API with a faked clock, and the README documents the endpoint

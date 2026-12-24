@@ -6,10 +6,10 @@
 
 **Status:** done
 
-- [ ] `POST /products/:id/receipts` returns `201` with `{"movement":...,"stock":n}`, and the Product shows the new Stock
-- [ ] The Stock Movement has `type` `receipt`, the server's time, and `recordedBy` with the `id` and `email` of the current User; a client cannot set them
-- [ ] A `quantity` that is not a JSON whole number from 1 to 1,000,000 gives `400`, as does a comment over 500 characters or an unknown field
-- [ ] An empty comment is treated as none
-- [ ] An unknown or malformed `:id` gives `404`, and no access token gives `401`; neither records anything
-- [ ] The existing tests pass on the replica set
-- [ ] The README describes the endpoint and states that the database must be a replica set
+- [x] `POST /products/:id/receipts` returns `201` with `{"movement":...,"stock":n}`, and the Product shows the new Stock
+- [x] The Stock Movement has `type` `receipt`, the server's time, and `recordedBy` with the `id` and `email` of the current User; a client cannot set them
+- [x] A `quantity` that is not a JSON whole number from 1 to 1,000,000 gives `400`, as does a comment over 500 characters or an unknown field
+- [x] An empty comment is treated as none
+- [x] An unknown or malformed `:id` gives `404`, and no access token gives `401`; neither records anything
+- [x] The existing tests pass on the replica set
+- [x] The README describes the endpoint and states that the database must be a replica set

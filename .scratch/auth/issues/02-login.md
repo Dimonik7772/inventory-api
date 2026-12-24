@@ -6,11 +6,11 @@
 
 **Status:** done
 
-- [ ] `POST /auth/login` returns `200` with the User's `id` and `email` and sets both cookies
-- [ ] The letter case and surrounding spaces of the email are ignored
-- [ ] A wrong email and a wrong password give the same `401`
-- [ ] Invalid input or an unknown field gives `400`
-- [ ] A successful login or register deletes the Session of the refresh cookie sent with the request
-- [ ] A failed login or register deletes nothing
-- [ ] Sessions of the same User on other devices keep working
-- [ ] Tests go through the HTTP API, and the README documents the endpoint
+- [x] `POST /auth/login` returns `200` with the User's `id` and `email` and sets both cookies
+- [x] The letter case and surrounding spaces of the email are ignored
+- [x] A wrong email and a wrong password give the same `401`
+- [x] Invalid input or an unknown field gives `400`
+- [x] A successful login or register deletes the Session of the refresh cookie sent with the request
+- [x] A failed login or register deletes nothing
+- [x] Sessions of the same User on other devices keep working
+- [x] Tests go through the HTTP API, and the README documents the endpoint

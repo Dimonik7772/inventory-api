@@ -6,11 +6,11 @@
 
 **Status:** done
 
-- [ ] `POST /products` creates a Product with zero Stock and returns it with `201`
-- [ ] The SKU is trimmed and stored in upper case; an SKU that is already taken in any letter case gives `409`, also for parallel requests
-- [ ] Bad input gives `400`: a missing or too long field, a unit outside `pcs`, `kg`, `l`, `m`, or an unknown field
-- [ ] `GET /products` returns `{"items":[...]}` sorted by name, and `GET /products/:id` returns one Product
-- [ ] `PATCH /products/:id` changes only the name; a body with `sku`, `unit` or `stock` gives `400`
-- [ ] An unknown or malformed `:id` gives `404`
-- [ ] Every endpoint gives `401` without a valid access token
-- [ ] The README describes these endpoints
+- [x] `POST /products` creates a Product with zero Stock and returns it with `201`
+- [x] The SKU is trimmed and stored in upper case; an SKU that is already taken in any letter case gives `409`, also for parallel requests
+- [x] Bad input gives `400`: a missing or too long field, a unit outside `pcs`, `kg`, `l`, `m`, or an unknown field
+- [x] `GET /products` returns `{"items":[...]}` sorted by name, and `GET /products/:id` returns one Product
+- [x] `PATCH /products/:id` changes only the name; a body with `sku`, `unit` or `stock` gives `400`
+- [x] An unknown or malformed `:id` gives `404`
+- [x] Every endpoint gives `401` without a valid access token
+- [x] The README describes these endpoints

@@ -6,9 +6,9 @@
 
 **Status:** done
 
-- [ ] `POST /auth/logout` returns `204`, deletes the Session of the refresh cookie and clears both cookies
-- [ ] The access and refresh tokens of that Session no longer work
-- [ ] It works when the access token has expired
-- [ ] It returns `204` and clears cookies when the Session is already gone or no cookie is sent
-- [ ] Other Sessions keep working
-- [ ] Tests go through the HTTP API, and the README documents the endpoint
+- [x] `POST /auth/logout` returns `204`, deletes the Session of the refresh cookie and clears both cookies
+- [x] The access and refresh tokens of that Session no longer work
+- [x] It works when the access token has expired
+- [x] It returns `204` and clears cookies when the Session is already gone or no cookie is sent
+- [x] Other Sessions keep working
+- [x] Tests go through the HTTP API, and the README documents the endpoint

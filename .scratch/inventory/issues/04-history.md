@@ -6,9 +6,9 @@
 
 **Status:** done
 
-- [ ] `GET /products/:id/movements` returns `{"items":[...],"page":n,"limit":n,"total":n}` with only the Stock Movements of that Product
-- [ ] Newest first, with a stable order for Stock Movements created at the same instant
-- [ ] `page` starts at 1, `limit` defaults to 50 and is at most 100; other values give `400`
-- [ ] A Product without Stock Movements, or a page past the end, gives an empty `items`
-- [ ] An unknown or malformed `:id` gives `404`, and no access token gives `401`
-- [ ] The README describes the endpoint
+- [x] `GET /products/:id/movements` returns `{"items":[...],"page":n,"limit":n,"total":n}` with only the Stock Movements of that Product
+- [x] Newest first, with a stable order for Stock Movements created at the same instant
+- [x] `page` starts at 1, `limit` defaults to 50 and is at most 100; other values give `400`
+- [x] A Product without Stock Movements, or a page past the end, gives an empty `items`
+- [x] An unknown or malformed `:id` gives `404`, and no access token gives `401`
+- [x] The README describes the endpoint
