@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { createSessionCookies } from './cookies.ts';
+import { createSessionCookies, readCookie, REFRESH_COOKIE } from './cookies.ts';
 import { hashPassword } from './password.ts';
 import { requireSession } from './require-session.ts';
 import { credentialsSchema } from './schemas.ts';
-import { createSession } from './sessions.ts';
+import { createSession, deleteSessionByRefreshToken } from './sessions.ts';
 import { toUserResponse } from './user-response.ts';
 import { createUser } from './users.ts';
 import { validateBody } from './validate.ts';
@@ -18,6 +18,14 @@ export function createAuthRouter({ secureCookies }: { secureCookies: boolean }) 
     cookies.set(res, await createSession(user._id));
 
     res.status(201).json(toUserResponse(user));
+  });
+
+  router.post('/logout', async (req, res) => {
+    await deleteSessionByRefreshToken(readCookie(req, REFRESH_COOKIE));
+
+    cookies.clear(res);
+
+    res.status(204).end();
   });
 
   router.get('/me', requireSession, (_req, res) => {
