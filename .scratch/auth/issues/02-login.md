@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: register
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `POST /auth/login` returns `200` with the User's `id` and `email` and sets both cookies
 - [ ] The letter case and surrounding spaces of the email are ignored

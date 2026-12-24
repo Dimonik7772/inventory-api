@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `POST /auth/register` returns `201` with the User's `id` and `email`, and no token in the body
 - [ ] It sets both cookies with the attributes from the spec; `Secure` only when `NODE_ENV` is `production`

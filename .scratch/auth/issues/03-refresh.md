@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: register
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `POST /auth/refresh` returns `200` with the User's `id` and `email` and sets a new pair of cookies
 - [ ] The old access and refresh tokens stop working at once

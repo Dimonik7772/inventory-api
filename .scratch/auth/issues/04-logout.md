@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: register
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `POST /auth/logout` returns `204`, deletes the Session of the refresh cookie and clears both cookies
 - [ ] The access and refresh tokens of that Session no longer work
