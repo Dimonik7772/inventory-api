@@ -1,11 +1,11 @@
 # inventory-api
 
-Inventory API for a small shop. So far it has user registration, sessions, Products and Receipts, but no Write-offs or history yet.
+Inventory API for a small shop. So far it has user registration, sessions, Products, Receipts and Write-offs, but no history yet.
 
 ## Requirements
 
 - Node.js 26 or later
-- A MongoDB replica set, for example a free MongoDB Atlas cluster (not needed for tests). A plain local `mongod` is not enough, because a Receipt uses a transaction.
+- A MongoDB replica set, for example a free MongoDB Atlas cluster (not needed for tests). A plain local `mongod` is not enough, because Receipts and Write-offs use transactions.
 
 ## Setup
 
@@ -135,3 +135,17 @@ Responses:
 A Stock Movement looks like `{"id":"...","type":"receipt","quantity":5,"comment":"First delivery","createdAt":"2026-12-24T10:00:00.000Z","recordedBy":{"id":"...","email":"anna@example.com"}}`. It has no `comment` when none was given. The server sets `type`, `createdAt` and `recordedBy`.
 
 Repeating a request records a second Receipt.
+
+### Write-offs
+
+A Write-off is a Stock Movement that takes from the Stock of a Product for any reason, including a sale, damage or loss. This endpoint needs a valid access token.
+
+`POST /products/:id/write-offs` records a Write-off. It takes the same body as a Receipt. The quantity cannot exceed the Stock, also when requests run in parallel.
+
+- `201` `{"movement":{...},"stock":0}`, where the Stock Movement has `type` `write-off`
+- `400` invalid input
+- `401` no valid access token
+- `404` there is no such Product
+- `409` the quantity is above the Stock; the message has the current Stock, and nothing changes
+
+Repeating a request records a second Write-off.

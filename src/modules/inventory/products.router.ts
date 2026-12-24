@@ -1,4 +1,4 @@
-import { Router, type ErrorRequestHandler } from 'express';
+import { Router, type ErrorRequestHandler, type RequestHandler } from 'express';
 import { HttpError } from '../../http/errors.ts';
 import { validateBody } from '../../http/validate.ts';
 import { requireSession } from '../auth/require-session.ts';
@@ -6,9 +6,20 @@ import { toProductResponse } from './product-response.ts';
 import { createProduct, getProduct, listProducts, renameProduct } from './products.ts';
 import { newProductSchema, newStockMovementSchema, renameSchema } from './schemas.ts';
 import { toStockMovementResponse } from './stock-movement-response.ts';
-import { recordReceipt } from './stock-movements.ts';
+import { recordReceipt, recordWriteOff } from './stock-movements.ts';
 
 export const productsRouter = Router();
+
+/** Records a Stock Movement by the logged-in User and responds with it and the new Stock. */
+function postStockMovement(record: typeof recordReceipt): RequestHandler<{ id: string }> {
+  return async (req, res) => {
+    const input = validateBody(newStockMovementSchema, req.body);
+    const user = res.locals.user;
+    const { movement, stock } = await record(req.params.id, user.id, input);
+
+    res.status(201).json({ movement: toStockMovementResponse(movement, user), stock });
+  };
+}
 
 productsRouter.use(requireSession);
 
@@ -34,13 +45,9 @@ productsRouter.patch('/:id', async (req, res) => {
   res.json(toProductResponse(await renameProduct(req.params.id, name)));
 });
 
-productsRouter.post('/:id/receipts', async (req, res) => {
-  const input = validateBody(newStockMovementSchema, req.body);
-  const user = res.locals.user;
-  const { movement, stock } = await recordReceipt(req.params.id, user.id, input);
+productsRouter.post('/:id/receipts', postStockMovement(recordReceipt));
 
-  res.status(201).json({ movement: toStockMovementResponse(movement, user), stock });
-});
+productsRouter.post('/:id/write-offs', postStockMovement(recordWriteOff));
 
 // Express fails to decode an id such as `%zz` before a handler runs.
 productsRouter.use(((err, _req, _res, next) => {
