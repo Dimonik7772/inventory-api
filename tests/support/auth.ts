@@ -14,3 +14,11 @@ export async function registeredApp() {
 
   return { app, registered };
 }
+
+/** An app with one logged-in User, as a client that keeps its cookies. */
+export async function loggedInClient() {
+  const client = request.agent(createApp());
+  const registered = await client.post('/auth/register').send(credentials);
+
+  return { client, user: registered.body as { id: string; email: string } };
+}

@@ -1,6 +1,6 @@
 # inventory-api
 
-Inventory API for a small shop. So far it has user registration and sessions, and no inventory logic yet.
+Inventory API for a small shop. So far it has user registration, sessions and Products, but no Stock Movements yet.
 
 ## Requirements
 
@@ -35,12 +35,16 @@ Do not overwrite an existing `.env`. Set the variables in it:
 
 The server runs TypeScript directly, without a build step. The first test run downloads a MongoDB binary.
 
+The server exits at startup if it cannot connect to the database.
+
 ## API
 
 `GET /health` pings the database.
 
 - `200` `{"status":"ok","database":"up"}`
 - `503` `{"status":"error","database":"down"}`
+
+Errors have the format `{"error":{"message":"..."}}`.
 
 ### Auth
 
@@ -79,6 +83,35 @@ A successful register or login deletes the Session of the `refresh_token` cookie
 
 - `204` also when there is no Session or no cookie
 
-Errors have the format `{"error":{"message":"..."}}`.
+### Products
 
-The server exits at startup if it cannot connect to the database.
+A Product has a name, an SKU, a Unit of Measure and a Stock. There is one warehouse, shared by all Users. These endpoints need a valid access token and respond `401` without it.
+
+A Product looks like `{"id":"...","name":"Flour","sku":"FL-1","unit":"kg","stock":0}`.
+
+`POST /products` creates a Product with zero Stock. The JSON body has these fields, and other fields are rejected:
+
+- `name`: 1 to 200 characters, trimmed. Names may repeat.
+- `sku`: 1 to 64 characters, trimmed and stored in upper case, unique.
+- `unit`: `pcs`, `kg`, `l` or `m`. It cannot be changed later, and neither can the SKU.
+
+Responses:
+
+- `201` the Product
+- `400` invalid input
+- `409` the SKU is already taken
+
+`GET /products` returns all Products, sorted by name in Ukrainian order: Cyrillic before Latin, letter case ignored.
+
+- `200` `{"items":[...]}`
+
+`GET /products/:id` returns one Product.
+
+- `200` the Product
+- `404` there is no such Product
+
+`PATCH /products/:id` renames a Product. The JSON body has only `name`.
+
+- `200` the Product
+- `400` invalid input
+- `404` there is no such Product

@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import type { Types } from 'mongoose';
+import { validateBody } from '../../http/validate.ts';
 import { createSessionCookies, readCookie, REFRESH_COOKIE } from './cookies.ts';
 import { hashPassword } from './password.ts';
 import { requireSession, requireSessionUser } from './require-session.ts';
@@ -7,7 +8,6 @@ import { credentialsSchema } from './schemas.ts';
 import { createSession, deleteSessionByRefreshToken, refreshSession } from './sessions.ts';
 import { toUserResponse } from './user-response.ts';
 import { createUser, findUserByCredentials } from './users.ts';
-import { validateBody } from './validate.ts';
 
 export function createAuthRouter({ secureCookies }: { secureCookies: boolean }) {
   const router = Router();

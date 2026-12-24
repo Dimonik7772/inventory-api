@@ -1,5 +1,5 @@
 import type { Schema } from 'joi';
-import { HttpError } from '../../http/errors.ts';
+import { HttpError } from './errors.ts';
 
 export function validateBody<T>(schema: Schema<T>, body: unknown): T {
   const { error, value } = schema.validate(body);
